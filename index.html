@@ -16,6 +16,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 <div class="wrap">
 <header class="top"><div class="brand"><div class="logo">V</div><div><h1>AI VIDEO STUDIO</h1><small>Reference learning · Template library</small></div></div><div class="actions"><span id="userLabel" class="muted"></span><button id="logoutBtn" class="secondary hidden">ออกจากระบบ</button></div></header>
 <section class="hero"><div class="eyebrow">Phase 2 · AI Reference Learning</div><h2>เปลี่ยนไอเดียให้เป็น<br>Template ตัดต่อของคุณ</h2><p>บอก AI ว่าอยากได้คลิปแบบไหน แล้วให้ AI ออกแบบโครงสร้างการตัดต่อ จังหวะภาพ ข้อความ สี เสียง และ Transition เป็น Template ที่เก็บไว้ใช้ซ้ำได้</p></section>
+<section class="section-head" style="margin-top:22px"><div><h3>คลัง Template สาธารณะ</h3><div class="muted">ดูตัวอย่างและสูตรตัดต่อได้โดยไม่ต้องเข้าสู่ระบบ</div></div><button id="publicRefreshBtn" class="secondary">รีเฟรชคลัง</button></section><div id="publicTemplateGrid" class="grid"><div class="card muted">กำลังโหลดคลังสาธารณะ...</div></div>
 <section id="authPanel" class="card auth"><h3 style="margin-top:0">เข้าสู่ระบบเพื่อบันทึก Template</h3><div class="field"><label>อีเมล</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>รหัสผ่าน</label><input id="password" type="password" autocomplete="current-password" placeholder="อย่างน้อย 6 ตัวอักษร"></div><div class="actions"><button id="loginBtn">เข้าสู่ระบบ</button><button id="signupBtn" class="secondary">สมัครสมาชิก</button></div><div id="authStatus" class="status hidden"></div></section>
 <main id="appPanel" class="hidden">
 <div class="section-head"><div><h3>สร้าง Template ด้วย AI</h3><div class="muted">เริ่มจากคำอธิบายสไตล์ที่ต้องการได้เลย</div></div><span class="tag">บันทึกเป็น Draft ส่วนตัว</span></div>
@@ -48,15 +49,25 @@ function status(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="
 function hide(id){$(id).classList.add("hidden")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const icons={shorts:"⚡",vlog:"🎬",product:"✦",cinematic:"◈",general:"✧"};
+async function renderTemplateCards(grid,ts,showPublish=false){
+ if(!ts?.length){grid.innerHTML='<div class="card muted">ยังไม่มี Template ในคลัง</div>';return}
+ const ids=ts.map(t=>t.id);const {data:vs}=await sb.from("studio_template_versions").select("template_id,version,recipe").in("template_id",ids);
+ const {data:userData}=await sb.auth.getUser();const user=userData?.user;
+ grid.innerHTML=ts.map(t=>{const v=(vs||[]).find(x=>x.template_id===t.id&&x.version===t.current_version);const canPublish=showPublish&&user&&t.owner_id===user.id&&t.visibility==="private";return '<article class="card"><div class="template-art">'+(icons[t.category]||"✧")+'</div><h4>'+esc(t.title)+'</h4><p>'+esc(t.description||"ไม่มีคำอธิบาย")+'</p><span class="tag">'+esc(t.category)+'</span><span class="tag">v'+esc(t.current_version)+'</span><span class="tag">'+(t.visibility==="system"?"ระบบ":t.visibility==="shared"?"สาธารณะ":"ส่วนตัว")+'</span><details style="margin-top:10px"><summary style="cursor:pointer;color:#c4b5fd">ดูสูตรตัดต่อ</summary><pre class="preview">'+esc(JSON.stringify(v?.recipe||{},null,2))+'</pre></details>'+(canPublish?'<button class="publishTemplateBtn" data-id="'+t.id+'" style="margin-top:12px;width:100%">เผยแพร่เข้าคลังสาธารณะ</button>':'')+'</article>'}).join("");
+ grid.querySelectorAll(".publishTemplateBtn").forEach(btn=>btn.onclick=async()=>{btn.disabled=true;const {data:{user}}=await sb.auth.getUser();const {error}=await sb.from("studio_templates").update({visibility:"shared",status:"published",published_at:new Date().toISOString()}).eq("id",btn.dataset.id).eq("owner_id",user.id);if(error){btn.disabled=false;alert("เผยแพร่ไม่สำเร็จ: "+error.message);return}await refreshTemplates();await refreshPublicTemplates();alert("เผยแพร่ Template เข้าคลังสาธารณะแล้ว")});
+}
+async function refreshPublicTemplates(){
+ const {data,error}=await sb.from("studio_templates").select("id,title,description,category,visibility,status,current_version,tags,owner_id").in("visibility",["system","shared"]).eq("status","published").order("published_at",{ascending:false});
+ if(error){$("publicTemplateGrid").innerHTML='<div class="card">โหลดคลังสาธารณะไม่สำเร็จ: '+esc(error.message)+'</div>';return}
+ await renderTemplateCards($("publicTemplateGrid"),data||[]);
+}
 async function refreshTemplates(){
  const {data:ts,error}=await sb.from("studio_templates").select("id,title,description,category,visibility,status,current_version,tags,owner_id").eq("status","published").order("created_at",{ascending:false});
  const {data:userData}=await sb.auth.getUser();const user=userData?.user;
  let own=[];if(user){const q=await sb.from("studio_templates").select("id,title,description,category,visibility,status,current_version,tags,owner_id").eq("owner_id",user.id).order("created_at",{ascending:false});if(!q.error)own=q.data||[]}
  const all=[...(own||[]),...(ts||[])].filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i);
  if(error&&!own.length){$("templateGrid").innerHTML='<div class="card">โหลดคลังไม่สำเร็จ: '+esc(error.message)+'</div>';return}
- if(!all.length){$("templateGrid").innerHTML='<div class="card muted">ยังไม่มี Template</div>';return}
- const ids=all.map(x=>x.id);const {data:vs}=await sb.from("studio_template_versions").select("template_id,version,recipe").in("template_id",ids);
- $("templateGrid").innerHTML=all.map(t=>{const v=(vs||[]).find(x=>x.template_id===t.id&&x.version===t.current_version);return '<article class="card"><div class="template-art">'+(icons[t.category]||"✧")+'</div><h4>'+esc(t.title)+'</h4><p>'+esc(t.description||"ไม่มีคำอธิบาย")+'</p><span class="tag">'+esc(t.category)+'</span><span class="tag">v'+esc(t.current_version)+'</span><span class="tag">'+(t.owner_id?"ส่วนตัว":"ระบบ")+'</span><details style="margin-top:10px"><summary style="cursor:pointer;color:#c4b5fd">ดูโครงสร้าง Template</summary><pre class="preview">'+esc(JSON.stringify(v?.recipe||{},null,2))+'</pre></details></article>'}).join("");
+ await renderTemplateCards($("templateGrid"),all,true);
 }
 async function setSession(session){
  const user=session?.user;$("authPanel").classList.toggle("hidden",!!user);$("appPanel").classList.toggle("hidden",!user);$("logoutBtn").classList.toggle("hidden",!user);$("userLabel").textContent=user?.email||"";
@@ -66,6 +77,7 @@ $("loginBtn").onclick=async()=>{const {data,error}=await sb.auth.signInWithPassw
 $("signupBtn").onclick=async()=>{const {data,error}=await sb.auth.signUp({email:$("email").value.trim(),password:$("password").value});if(error)status("authStatus",error.message,"error");else if(data.session)await setSession(data.session);else status("authStatus","สมัครแล้ว กรุณาตรวจอีเมลเพื่อยืนยันบัญชี","success")};
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();await setSession(null)};
 $("refreshBtn").onclick=refreshTemplates;
+$("publicRefreshBtn").onclick=refreshPublicTemplates;
 $("clearBtn").onclick=()=>{$("templateTitle").value="";$("prompt").value="";$("apiKey").value="";hide("generateStatus")};
 $("generateBtn").onclick=async()=>{
  const prompt=$("prompt").value.trim(),apiKey=$("apiKey").value.trim();
@@ -84,6 +96,7 @@ $("generateBtn").onclick=async()=>{
  }catch(e){status("generateStatus","สร้างไม่สำเร็จ: "+(e.message||"เกิดข้อผิดพลาด"),"error")}
  finally{$("generateBtn").disabled=false;$("generateBtn").textContent="✦ สร้าง Template ด้วย AI"}
 };
+refreshPublicTemplates();
 sb.auth.getSession().then(({data})=>setSession(data.session));sb.auth.onAuthStateChange((_event,session)=>setSession(session));
 </script>
 </body></html>
