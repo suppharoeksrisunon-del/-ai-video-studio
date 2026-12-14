@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131c">
+<title>AI Video Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:#141925;--panel2:#1a2231;--line:#2a3447;--text:#f4f6fb;--muted:#9aa7bb;--accent:#a78bfa;--accent2:#7c3aed;--good:#34d399;--bad:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -20%,#2a2050 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:var(--accent);color:#151020;font-weight:750}button:disabled{opacity:.5;cursor:wait}.secondary{background:#252e40;color:var(--text);border:1px solid var(--line)}.wrap{max-width:1100px;margin:auto;padding:22px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#a78bfa,#5b21b6);display:grid;place-items:center;font-weight:900;font-size:20px}.brand h1{font-size:18px;margin:0}.brand small{color:var(--muted)}.hero{padding:28px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(120deg,#1a2030,#171426 70%,#21163a);margin-bottom:24px}.eyebrow{color:#c4b5fd;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.hero h2{font-size:clamp(26px,5vw,42px);line-height:1.12;margin:10px 0}.hero p{color:#c2cadd;max-width:660px;margin:0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 14px}.section-head h3{margin:0;font-size:20px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0}.template-art{height:112px;border-radius:12px;margin-bottom:14px;background:linear-gradient(135deg,#30245b,#182c43);display:flex;align-items:center;justify-content:center;font-size:32px}.card h4{margin:0 0 6px;font-size:17px}.card p{margin:0 0 14px;color:var(--muted);font-size:13px;min-height:40px}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 9px;color:#c4b5fd;font-size:11px;margin:0 5px 5px 0}.builder{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:13px;color:#c6d0df;font-weight:650}.field input,.field textarea,.field select{width:100%;background:#0d121c;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);outline:none}.field textarea{min-height:112px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}.hint{font-size:12px;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.status{padding:12px 14px;border-radius:12px;background:#1b2636;color:#cbd5e1;margin-top:12px;white-space:pre-wrap}.status.error{background:#351d29;color:#fecdd3}.status.success{background:#123128;color:#a7f3d0}.preview{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;color:#cbd5e1;max-height:420px;overflow:auto}.auth{max-width:460px;margin:26px auto}.hidden{display:none!important}.foot{margin-top:30px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:700px){.builder{grid-template-columns:1fr}.hero{padding:21px}.top{align-items:flex-start}.section-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">V</div><div><h1>AI VIDEO STUDIO</h1><small>Reference learning · Template library</small></div></div><div class="actions"><span id="userLabel" class="muted"></span><button id="logoutBtn" class="secondary hidden">ออกจากระบบ</button></div></header>
+<section class="hero"><div class="eyebrow">Phase 2 · AI Reference Learning</div><h2>เปลี่ยนไอเดียให้เป็น<br>Template ตัดต่อของคุณ</h2><p>บอก AI ว่าอยากได้คลิปแบบไหน แล้วให้ AI ออกแบบโครงสร้างการตัดต่อ จังหวะภาพ ข้อความ สี เสียง และ Transition เป็น Template ที่เก็บไว้ใช้ซ้ำได้</p></section>
+<section id="authPanel" class="card auth"><h3 style="margin-top:0">เข้าสู่ระบบเพื่อบันทึก Template</h3><div class="field"><label>อีเมล</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>รหัสผ่าน</label><input id="password" type="password" autocomplete="current-password" placeholder="อย่างน้อย 6 ตัวอักษร"></div><div class="actions"><button id="loginBtn">เข้าสู่ระบบ</button><button id="signupBtn" class="secondary">สมัครสมาชิก</button></div><div id="authStatus" class="status hidden"></div></section>
+<main id="appPanel" class="hidden">
+<div class="section-head"><div><h3>สร้าง Template ด้วย AI</h3><div class="muted">เริ่มจากคำอธิบายสไตล์ที่ต้องการได้เลย</div></div><span class="tag">บันทึกเป็น Draft ส่วนตัว</span></div>
+<section class="builder">
+<div class="card">
+<div class="field"><label>ชื่อ Template (ไม่ใส่ก็ได้)</label><input id="templateTitle" maxlength="120" placeholder="เช่น คลิปเปิดตัวสินค้าแบบพรีเมียม"></div>
+<div class="field"><label>อธิบายคลิปที่ต้องการให้ AI สร้างแบบแผน</label><textarea id="prompt" maxlength="5000" placeholder="ตัวอย่าง: คลิป TikTok 30 วินาที โทนหรู ดุดัน เปิดด้วยภาพสินค้าใกล้ ๆ มีข้อความ Hook ตัวใหญ่ ตัดตามจังหวะเพลง มีช่วงโชว์รายละเอียดและปิดด้วยโลโก้"></textarea></div>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<div class="field"><label>รูปแบบวิดีโอ</label><select id="format"><option value="9:16">แนวตั้ง 9:16 · Shorts / TikTok</option><option value="16:9">แนวนอน 16:9 · YouTube</option><option value="1:1">สี่เหลี่ยม 1:1</option><option value="4:5">แนวตั้ง 4:5</option></select></div>
+<div class="field"><label>ความยาวเป้าหมาย</label><select id="duration"><option value="15">15 วินาที</option><option value="30" selected>30 วินาที</option><option value="45">45 วินาที</option><option value="60">60 วินาที</option><option value="90">90 วินาที</option></select></div>
+</div>
+<div class="field"><label>Gemini API Key <span class="muted">(จำเป็นสำหรับเรียก AI จริง)</span></label><input id="apiKey" type="password" autocomplete="off" placeholder="วาง API key จาก Google AI Studio"><div class="hint">คีย์จะส่งให้ฟังก์ชันฝั่งเซิร์ฟเวอร์เพื่อเรียก AI เท่านั้น ไม่บันทึกลง Template หรือฐานข้อมูล และจะล้างจากช่องหลังสร้างเสร็จ</div></div>
+<div class="actions"><button id="generateBtn">✦ สร้าง Template ด้วย AI</button><button id="clearBtn" class="secondary">ล้างข้อมูล</button></div>
+<div id="generateStatus" class="status hidden"></div>
+</div>
+<aside class="card"><h3 style="margin-top:0">AI จะสร้างอะไรให้?</h3><ul class="muted" style="padding-left:19px"><li>ลำดับฉากและระยะเวลาแต่ละช่วง</li><li>จังหวะตัดและรูปแบบ Motion</li><li>การจัดเฟรมและมุมกล้อง</li><li>โทนสีและแสง</li><li>รูปแบบตัวอักษรและคำบรรยาย</li><li>Transition และแนวทางเสียง</li><li>กฎการตัดต่อเพื่อนำไปใช้ซ้ำ</li></ul><div class="status">หมายเหตุ: ตอนนี้ AI สร้าง “แบบแผนการตัดต่อ” ก่อน ยังไม่เรนเดอร์เป็นวิดีโอจริง</div><p class="hint">รับ API Key ได้ที่ <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" style="color:#c4b5fd">Google AI Studio</a></p></aside>
+</section>
+<div class="section-head"><div><h3>คลัง Template</h3><div class="muted">Template ระบบและ Template ที่คุณสร้างไว้</div></div><button id="refreshBtn" class="secondary">รีเฟรช</button></div>
+<div id="templateGrid" class="grid"><div class="card muted">กำลังโหลด Template...</div></div>
+</main>
+<div class="foot">AI Video Studio · โปรเจกต์แยกจาก NOMSOD</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://mupfdnyeovgzwgxvhhju.supabase.co";
+const SUPABASE_KEY = "sb_publishable_gVFBrxBvygHYo1Wz6lddNQ_vSriU4LC";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+function status(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="status"+(type?" "+type:"");el.classList.remove("hidden")}
+function hide(id){$(id).classList.add("hidden")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const icons={shorts:"⚡",vlog:"🎬",product:"✦",cinematic:"◈",general:"✧"};
+async function refreshTemplates(){
+ const {data:ts,error}=await sb.from("studio_templates").select("id,title,description,category,visibility,status,current_version,tags,owner_id").eq("status","published").order("created_at",{ascending:false});
+ const {data:userData}=await sb.auth.getUser();const user=userData?.user;
+ let own=[];if(user){const q=await sb.from("studio_templates").select("id,title,description,category,visibility,status,current_version,tags,owner_id").eq("owner_id",user.id).order("created_at",{ascending:false});if(!q.error)own=q.data||[]}
+ const all=[...(own||[]),...(ts||[])].filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i);
+ if(error&&!own.length){$("templateGrid").innerHTML='<div class="card">โหลดคลังไม่สำเร็จ: '+esc(error.message)+'</div>';return}
+ if(!all.length){$("templateGrid").innerHTML='<div class="card muted">ยังไม่มี Template</div>';return}
+ const ids=all.map(x=>x.id);const {data:vs}=await sb.from("studio_template_versions").select("template_id,version,recipe").in("template_id",ids);
+ $("templateGrid").innerHTML=all.map(t=>{const v=(vs||[]).find(x=>x.template_id===t.id&&x.version===t.current_version);return '<article class="card"><div class="template-art">'+(icons[t.category]||"✧")+'</div><h4>'+esc(t.title)+'</h4><p>'+esc(t.description||"ไม่มีคำอธิบาย")+'</p><span class="tag">'+esc(t.category)+'</span><span class="tag">v'+esc(t.current_version)+'</span><span class="tag">'+(t.owner_id?"ส่วนตัว":"ระบบ")+'</span><details style="margin-top:10px"><summary style="cursor:pointer;color:#c4b5fd">ดูโครงสร้าง Template</summary><pre class="preview">'+esc(JSON.stringify(v?.recipe||{},null,2))+'</pre></details></article>'}).join("");
+}
+async function setSession(session){
+ const user=session?.user;$("authPanel").classList.toggle("hidden",!!user);$("appPanel").classList.toggle("hidden",!user);$("logoutBtn").classList.toggle("hidden",!user);$("userLabel").textContent=user?.email||"";
+ if(user)await refreshTemplates();
+}
+$("loginBtn").onclick=async()=>{const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)status("authStatus",error.message,"error");else{hide("authStatus");await setSession(data.session)}};
+$("signupBtn").onclick=async()=>{const {data,error}=await sb.auth.signUp({email:$("email").value.trim(),password:$("password").value});if(error)status("authStatus",error.message,"error");else if(data.session)await setSession(data.session);else status("authStatus","สมัครแล้ว กรุณาตรวจอีเมลเพื่อยืนยันบัญชี","success")};
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();await setSession(null)};
+$("refreshBtn").onclick=refreshTemplates;
+$("clearBtn").onclick=()=>{$("templateTitle").value="";$("prompt").value="";$("apiKey").value="";hide("generateStatus")};
+$("generateBtn").onclick=async()=>{
+ const prompt=$("prompt").value.trim(),apiKey=$("apiKey").value.trim();
+ if(prompt.length<15){status("generateStatus","ช่วยอธิบายสไตล์วิดีโออย่างน้อย 15 ตัวอักษร","error");return}
+ if(!apiKey){status("generateStatus","ต้องใส่ Gemini API Key ก่อน เพื่อให้ระบบเรียก AI จริงได้","error");return}
+ const {data:{session}}=await sb.auth.getSession();if(!session){status("generateStatus","กรุณาเข้าสู่ระบบใหม่","error");return}
+ $("generateBtn").disabled=true;$("generateBtn").textContent="AI กำลังออกแบบ Template...";
+ status("generateStatus","กำลังส่งคำอธิบายให้ AI วิเคราะห์และสร้างโครงตัดต่อ...");
+ try{
+  const {data,error}=await sb.functions.invoke("studio-template-generator",{body:{prompt,title:$("templateTitle").value.trim(),format:$("format").value,duration:Number($("duration").value),gemini_api_key:apiKey}});
+  $("apiKey").value="";
+  if(error)throw new Error(data?.error||error.message);
+  if(data?.error)throw new Error(data.error);
+  status("generateStatus","สร้าง Template สำเร็จ: "+data.template.title+" · บันทึกไว้ในคลังแล้ว","success");
+  await refreshTemplates();
+ }catch(e){status("generateStatus","สร้างไม่สำเร็จ: "+(e.message||"เกิดข้อผิดพลาด"),"error")}
+ finally{$("generateBtn").disabled=false;$("generateBtn").textContent="✦ สร้าง Template ด้วย AI"}
+};
+sb.auth.getSession().then(({data})=>setSession(data.session));sb.auth.onAuthStateChange((_event,session)=>setSession(session));
+</script>
+</body></html>
