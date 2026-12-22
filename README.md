@@ -1,34 +1,22 @@
-# AI Video Studio
+# NOMSOD AI HI-LO Analyzer
 
-An AI-powered video editing studio that learns editing styles from reference videos and turns them into reusable, versioned templates.
+Mobile-first static web prototype for reading visible dice faces from screenshots, reviewing/correcting the three values, and recording observed outcomes.
 
-## Project direction
+## Deploy to Cloudflare Pages
+- Framework preset: None
+- Build command: leave empty
+- Build output directory: /
+- Connect this repository and deploy.
 
-- Analyze reference videos: structure, pacing, motion, framing, camera, color, typography, transitions, and sound.
-- Build reusable editing templates from approved analyses.
-- Maintain a versioned template library that can evolve as new references are added.
-- Keep reference analysis, template authoring, rendering, and review as separate stages.
+## Features
+- Screen-share capture where browser support exists.
+- Image upload fallback (recommended on Android).
+- Experimental bright-dot component detector; always verify and correct values manually.
+- Three-dice sum, high/low/triple classification.
+- Local history (localStorage) and CSV export.
 
-## Initial development focus
-
-**Phase 2 — AI Reference Learning**
-
-1. Ingest a reference video.
-2. Extract metadata, scenes, keyframes, and audio features.
-3. Produce a structured editing-style analysis.
-4. Create a draft template proposal.
-5. Require human review before saving a reusable template.
-
-## Planned architecture
-
-- Frontend: Cloudflare Pages
-- Backend data and authentication: Supabase
-- Media storage: to be selected and configured
-- Media analysis and rendering workers: separate server-side services
-- Composition runtime: evaluate Remotion and HyperFrames before choosing
-
-## Important
-
-This repository is the new AI Video Studio project. It is separate from NOMSOD.
-
-OpenMontage is an architectural and workflow reference. Before copying or adapting its source or skills, review its AGPL-3.0 license obligations and preserve required notices.
+## Limitations
+- Does not see through an opaque cup or predict random outcomes.
+- Screenshot sharing is not supported by every mobile browser.
+- The basic computer-vision detector is a prototype and can misread UI elements, reflections, or dice rendered in unusual styles.
+- Data is stored only in the current browser/device; no account sync or cloud database is configured.
